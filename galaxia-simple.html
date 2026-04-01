@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Galaxia de Flores Amarillas 🌻</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            width: 100%; 
+            height: 100vh; 
+            overflow: hidden; 
+            font-family: 'Arial', sans-serif;
+            background: #000;
+        }
+        canvas { display: block; width: 100%; height: 100%; }
+        
+        .ui {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .title {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: #FFE55C;
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(255, 165, 0, 0.8);
+            animation: fadeIn 2s ease-in-out;
+        }
+        
+        .subtitle {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #FFDE7A;
+            font-size: 1rem;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #FFE0A3;
+            font-size: 0.85rem;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-align: center;
+        }
+        
+        .message {
+            position: fixed;
+            pointer-events: none;
+            color: white;
+            text-shadow: 0 0 15px rgba(255, 200, 0, 0.9);
+            font-weight: bold;
+            font-size: 1.5rem;
+            animation: floatUp 4s ease-out forwards;
+            z-index: 100;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-80px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="ui">
+        <div class="title">🌻 Galaxia de Flores Amarillas 🌻</div>
+        <div class="subtitle">✨ Un universo lleno de amor para ti ✨</div>
+        <div class="controls">🖱️ Arrastra para rotar | Rueda para zoom | Ctrl+- para zoom con teclado</div>
+        <div id="messageContainer"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@r128/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // Scene setup
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a1a);
+        
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 20;
+        
+        const canvas = document.getElementById('canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        
+        // Controls
+        const controls = new THREE.OrbitControls(camera, canvas);
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 2;
+        controls.enableZoom = true;
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        
+        // Mensajes de amor
+        const messages = [
+            "💕 Te amo",
+            "✨ Eres especial",
+            "🌟 Eres hermoso/a",
+            "💖 Mi amor por ti es infinito",
+            "🌹 Cada día contigo es un regalo",
+            "💝 Eres lo mejor que me pasó",
+            "🦋 Mi corazón es tuyo",
+            "✨ Brillas más que el sol",
+            "🎀 Eres perfecta/o",
+            "💗 Te adoro",
+            "🌸 Eres mi razón de sonreír",
+            "⭐ Iluminas mi vida",
+            "💘 Mi amor es eterno",
+            "🌺 Mi luna y mis estrellas",
+            "💞 Te amo infinitamente"
+        ];
+        
+        let messageIndex = 0;
+        
+        function showMessage() {
+            const msg = messages[messageIndex++ % messages.length];
+            const el = document.createElement('div');
+            el.className = 'message';
+            el.textContent = msg;
+            el.style.left = (Math.random() * 80 + 10) + '%';
+            el.style.top = (Math.random() * 40 + 20) + '%';
+            document.getElementById('messageContainer').appendChild(el);
+            setTimeout(() => el.remove(), 4100);
+        }
+        
+        // Crear galaxia
+        const particleCount = 5000;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+        
+        for (let i = 0; i < particleCount; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 1 + Math.random() * 15;
+            const y = (Math.random() - 0.5) * 8;
+            
+            positions[i * 3] = Math.cos(angle) * radius;
+            positions[i * 3 + 1] = y;
+            positions[i * 3 + 2] = Math.sin(angle) * radius;
+            
+            colors[i * 3] = 1;
+            colors[i * 3 + 1] = 0.8 + Math.random() * 0.2;
+            colors[i * 3 + 2] = 0.2 + Math.random() * 0.3;
+        }
+        
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        
+        const material = new THREE.PointsMaterial({
+            size: 0.15,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8
+        });
+        
+        const particles = new THREE.Points(geometry, material);
+        scene.add(particles);
+        
+        // Luces
+        const light1 = new THREE.PointLight(0xFFAA55, 1.5, 30);
+        light1.position.set(10, 5, 10);
+        scene.add(light1);
+        
+        const light2 = new THREE.PointLight(0xFF88AA, 0.8, 25);
+        light2.position.set(-10, 3, -10);
+        scene.add(light2);
+        
+        const ambientLight = new THREE.AmbientLight(0xFFCC99, 0.4);
+        scene.add(ambientLight);
+        
+        // Proximity detection
+        let lastMessageTime = 0;
+        let inProximity = false;
+        
+        function checkProximity() {
+            const distance = camera.position.distanceTo(light1.position);
+            if (distance < 15 && !inProximity) {
+                inProximity = true;
+                if (Date.now() - lastMessageTime > 500) {
+                    showMessage();
+                    lastMessageTime = Date.now();
+                }
+            }
+            if (distance > 18) inProximity = false;
+        }
+        
+        // Zoom con teclado
+        window.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && (e.key === '+' || e.key === '=')) {
+                e.preventDefault();
+                camera.position.multiplyScalar(0.9);
+            }
+            if (e.ctrlKey && e.key === '-') {
+                e.preventDefault();
+                camera.position.multiplyScalar(1.1);
+            }
+        });
+        
+        // Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            particles.rotation.y += 0.0001;
+            checkProximity();
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        
+        animate();
+    </script>
+</body>
+</html>
